@@ -1,0 +1,30 @@
+# Build output: make builds the module into build/ (kbuild's MO=), and
+# tests/Makefile builds the test programs into tests/build/
+/build/
+/tests/build/
+
+# Kbuild output, in case the module is built in its source folder without MO=
+#   (make -C /lib/modules/$(uname -r)/build M=$PWD/module)
+*.o
+*.ko
+*.mod
+*.mod.c
+*.cmd
+*.d
+*.symvers
+modules.order
+compile_commands.json
+
+# ./pmscan extract output, wherever it is run
+pmscan_output/
+
+# Python
+__pycache__/
+*.pyc
+
+# Editors, and clangd's index
+.vscode/
+.idea/
+.cache/
+*.swp
+*~

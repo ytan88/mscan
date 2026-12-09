@@ -1,0 +1,64 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 Yiping Tan
+#
+# Default allow rules, read before every --allow file. Format and matching:
+# docs/libs.md, "Allow rules".
+#
+#   EXE-GLOB  CHECK-ID  [OBJECT-GLOB  [DETAIL-GLOB]]     (OBJECT-GLOB is required for L2, M1, M2)
+#
+# Every glob matches a whole string, and `*` also matches `/`. A `#` starts a comment, except
+# inside quotes.
+#
+# Not here on purpose: preloads (all reported, except the one at the end),
+# plugins (already notes, L1), and JIT engines in their own library (already
+# notes through rule R4).
+
+# ---- JIT engines built into the program itself, which R4 cannot see as an object.
+# Executable anonymous memory (C1) and threads running in it (C4) are how they work.
+# Only programs installed where only root can write (a program of the same name anywhere else
+# gets nothing), and only the plain shape: anonymous code that "lies inside the image of" a
+# library or "starts with an ELF header", and threads running there, stay findings (R4); so do
+# threads running in a file mapped by hand or in a patched copy of a library (C2).
+/usr/lib*/firefox*/firefox*                             C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/lib*/firefox*/firefox*                             C4  *  'thread * anonymous memory *).'
+/opt/firefox*/firefox*                                  C1  *  'executable anonymous memory *: code that came from no file.'
+/opt/firefox*/firefox*                                  C4  *  'thread * anonymous memory *).'
+/snap/firefox/*/usr/lib/firefox/firefox                 C1  *  'executable anonymous memory *: code that came from no file.'
+/snap/firefox/*/usr/lib/firefox/firefox                 C4  *  'thread * anonymous memory *).'
+/usr/lib*/thunderbird*/thunderbird*                     C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/lib*/thunderbird*/thunderbird*                     C4  *  'thread * anonymous memory *).'
+/opt/thunderbird*/thunderbird*                          C1  *  'executable anonymous memory *: code that came from no file.'
+/opt/thunderbird*/thunderbird*                          C4  *  'thread * anonymous memory *).'
+/snap/thunderbird/*/usr/lib/thunderbird/thunderbird     C1  *  'executable anonymous memory *: code that came from no file.'
+/snap/thunderbird/*/usr/lib/thunderbird/thunderbird     C4  *  'thread * anonymous memory *).'
+/opt/google/chrome*/chrome                              C1  *  'executable anonymous memory *: code that came from no file.'
+/opt/google/chrome*/chrome                              C4  *  'thread * anonymous memory *).'
+/usr/lib*/chromium*/chrom*                              C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/lib*/chromium*/chrom*                              C4  *  'thread * anonymous memory *).'
+/snap/chromium/*/usr/lib/chromium-browser/chrome        C1  *  'executable anonymous memory *: code that came from no file.'
+/snap/chromium/*/usr/lib/chromium-browser/chrome        C4  *  'thread * anonymous memory *).'
+/usr/lib*/webkit*gtk*/WebKit*Process                    C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/lib*/webkit*gtk*/WebKit*Process                    C4  *  'thread * anonymous memory *).'
+/usr/libexec/webkit*gtk*/WebKit*Process                 C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/libexec/webkit*gtk*/WebKit*Process                 C4  *  'thread * anonymous memory *).'
+/usr/bin/qemu-system-*                                  C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/bin/qemu-system-*                                  C4  *  'thread * anonymous memory *).'
+/usr/libexec/qemu-kvm                                   C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/libexec/qemu-kvm                                   C4  *  'thread * anonymous memory *).'
+/usr/lib*/erlang/erts-*/bin/beam.smp                    C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/lib*/erlang/erts-*/bin/beam.smp                    C4  *  'thread * anonymous memory *).'
+/usr/bin/pypy*                                          C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/bin/pypy*                                          C4  *  'thread * anonymous memory *).'
+/usr/lib*/pypy*/bin/pypy*                               C1  *  'executable anonymous memory *: code that came from no file.'
+/usr/lib*/pypy*/bin/pypy*                               C4  *  'thread * anonymous memory *).'
+
+# ---- NVIDIA's libGLdispatch writes its own entry stubs (section "wtext") at start-up.
+# To be verified on NVIDIA hardware: only changes inside that section are allowed.
+*  M1  libGLdispatch.so.0*  '*: code changed in memory at libGLdispatch.so.0 wtext *'
+
+# ---- The one preload allowed by default (L3). Snaps built on the gnome-platform content snap
+# start their programs with LD_PRELOAD=$SNAP/gnome-platform/$LIB/bindtextdomain.so, which fixes
+# gettext's locale directory. Only that file, loaded from a snap (a read-only squashfs owned by
+# root), into a program from a snap, through LD_PRELOAD. Any other entry in the same variable,
+# an entry that is not loaded, LD_AUDIT, and a copy anywhere else stay findings.
+/snap/*  L3  /snap/*/gnome-platform/lib/x86_64-linux-gnu/bindtextdomain.so  '*is preloaded by LD_PRELOAD=*; loaded as bindtextdomain.so.*'

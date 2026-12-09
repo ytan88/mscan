@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 Yiping Tan
+obj-m := pmscan.o
+
+pmscan-y := ms_main.o \
+		 ms_ksym.o \
+		 ms_procfs.o \
+		 ms_walk.o \
+		 ms_report.o \
+		 ms_proc.o \
+		 ms_ptwalk.o \
+		 ms_pmap.o \
+		 ms_mem.o

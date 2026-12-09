@@ -1,0 +1,16 @@
+#!/usr/bin/python3 -I
+# SPDX-License-Identifier: GPL-2.0-only
+# Copyright (C) 2026 Yiping Tan
+"""The `./pmscan` command. Run `./pmscan --help`.
+
+python3 -I ignores PYTHONPATH and the script's directory, so lib/ is added to
+sys.path here; the code is in lib/pmscan/.
+"""
+import os
+import sys
+
+sys.dont_write_bytecode = True     # run with sudo: no root-owned __pycache__ in the checkout
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.realpath(__file__)), "lib"))
+from pmscan.cli import main  # noqa: E402
+
+sys.exit(main())
